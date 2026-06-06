@@ -1,0 +1,609 @@
+q<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#f4f6fb;color:#1a1a2e;min-height:100vh}
+  header{background:linear-gradient(135deg,#185FA5,#0F6E56);color:#fff;padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  header h1{font-size:22px;font-weight:600;letter-spacing:0.5px}
+  header span{font-size:13px;opacity:0.85}
+  .wrapper{max-width:1100px;margin:0 auto;padding:1.5rem}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:1.5rem}
+  .stat{background:#fff;border-radius:12px;padding:1rem 1.25rem;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:4px solid #185FA5}
+  .stat:nth-child(2){border-left-color:#0F6E56}
+  .stat:nth-child(3){border-left-color:#854F0B}
+  .stat:nth-child(4){border-left-color:#533AB7}
+  .stat-label{font-size:12px;color:#666;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+  .stat-val{font-size:26px;font-weight:700}
+  .stat:nth-child(1) .stat-val{color:#185FA5}
+  .stat:nth-child(2) .stat-val{color:#0F6E56}
+  .stat:nth-child(3) .stat-val{color:#854F0B}
+  .stat:nth-child(4) .stat-val{color:#533AB7}
+  .tabs{display:flex;gap:4px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,0.07);margin-bottom:1.5rem}
+  .tab{flex:1;padding:10px 8px;font-size:14px;cursor:pointer;border:none;background:none;color:#555;border-radius:8px;font-family:inherit;font-weight:500;transition:all 0.2s}
+  .tab.active{background:#185FA5;color:#fff;box-shadow:0 2px 6px rgba(24,95,165,0.3)}
+  .section{display:none}.section.active{display:block}
+  .card{background:#fff;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.07)}
+  .section-title{font-size:15px;font-weight:600;margin-bottom:1rem;color:#1a1a2e}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .form-grid.full{grid-template-columns:1fr}
+  label{font-size:12px;color:#555;display:block;margin-bottom:4px;font-weight:500}
+  input,select,textarea{width:100%;padding:9px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;background:#fff;color:#1a1a2e;font-family:inherit;transition:border 0.2s}
+  input:focus,select:focus{outline:none;border-color:#185FA5}
+  .btn{padding:9px 22px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;border:none;transition:all 0.2s}
+  .btn-primary{background:#185FA5;color:#fff}
+  .btn-primary:hover{background:#134e8a}
+  .btn-danger{background:#A32D2D;color:#fff;padding:5px 12px;font-size:12px}
+  .btn-success{background:#0F6E56;color:#fff;padding:5px 12px;font-size:12px}
+  .btn-warn{background:#854F0B;color:#fff;padding:5px 12px;font-size:12px}
+  .btn-outline{background:#fff;color:#185FA5;border:1.5px solid #185FA5;padding:9px 22px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;transition:all 0.2s}
+  .btn-outline:hover{background:#185FA5;color:#fff}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:10px 12px;background:#f8f9fc;color:#444;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.4px;border-bottom:1.5px solid #e8eaf0}
+  td{padding:10px 12px;border-bottom:1px solid #f0f0f4;color:#1a1a2e;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f8f9fc}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+  .badge-available{background:#EAF3DE;color:#27500A}
+  .badge-issued{background:#FAEEDA;color:#633806}
+  .badge-overdue{background:#FCEBEB;color:#791F1F}
+  .badge-returned{background:#E6F1FB;color:#0C447C}
+  .toast{position:fixed;bottom:24px;right:24px;background:#0F6E56;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.3s;z-index:999;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+  .toast.show{opacity:1}
+  .search-row{display:flex;gap:8px;margin-bottom:1rem;align-items:center}
+  .search-row input{flex:1}
+  .empty{text-align:center;padding:2.5rem;color:#999;font-size:13px}
+  .row-actions{display:flex;gap:6px}
+  code{font-family:'Courier New',monospace;font-size:12px;background:#f0f4ff;padding:2px 6px;border-radius:4px;color:#185FA5}
+  .issue-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .fine-box{padding:10px 14px;background:#fff5f5;border:1.5px solid #f09595;border-radius:8px;font-size:15px;font-weight:700;color:#A32D2D}
+  @media(max-width:700px){
+    .stats{grid-template-columns:1fr 1fr}
+    .form-grid{grid-template-columns:1fr}
+    .issue-grid{grid-template-columns:1fr}
+    .tabs{flex-direction:column}
+    header h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>&#128218; Library Management System</h1>
+    <div style="font-size:12px;margin-top:2px;opacity:0.8">Final Year Project — Student &amp; Book Administration</div>
+  </div>
+  <span id="dateDisplay"></span>
+</header>
+
+<div class="wrapper">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total Books</div><div class="stat-val" id="s-total">0</div></div>
+    <div class="stat"><div class="stat-label">Available</div><div class="stat-val" id="s-avail">0</div></div>
+    <div class="stat"><div class="stat-label">Issued</div><div class="stat-val" id="s-issued">0</div></div>
+    <div class="stat"><div class="stat-label">Students</div><div class="stat-val" id="s-students">0</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('books',this)">&#128218; Books</button>
+    <button class="tab" onclick="showTab('students',this)">&#127891; Students</button>
+    <button class="tab" onclick="showTab('issue',this)">&#8646; Issue / Return</button>
+    <button class="tab" onclick="showTab('records',this)">&#128203; Records</button>
+  </div>
+
+  <!-- ===== BOOKS TAB ===== -->
+  <div class="section active" id="tab-books">
+    <div class="section-title">Add New Book</div>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Book ID *</label><input id="bk-id" placeholder="e.g. BK001"></div>
+        <div><label>Book Name *</label><input id="bk-name" placeholder="e.g. Data Structures"></div>
+        <div><label>Author *</label><input id="bk-author" placeholder="e.g. Mark Allen Weiss"></div>
+        <div><label>Category</label>
+          <select id="bk-cat">
+            <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+            <option>Chemistry</option><option>Literature</option><option>History</option>
+            <option>Engineering</option><option>Economics</option><option>Other</option>
+          </select>
+        </div>
+        <div><label>Shelf Number *</label><input id="bk-shelf" placeholder="e.g. A-12"></div>
+        <div><label>Total Copies</label><input id="bk-copies" type="number" min="1" value="1"></div>
+        <div><label>Publisher</label><input id="bk-pub" placeholder="e.g. Pearson"></div>
+        <div><label>Year</label><input id="bk-year" placeholder="e.g. 2020"></div>
+      </div>
+      <div class="form-grid full"><div><label>Description (optional)</label><input id="bk-desc" placeholder="Brief description of the book..."></div></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn-outline" onclick="clearBookForm()">Clear</button>
+        <button class="btn btn-primary" onclick="addBook()">+ Add Book</button>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:1.5rem">Book Catalogue</div>
+    <div class="card">
+      <div class="search-row">
+        <input id="book-search" placeholder="Search by name, ID, author, shelf..." oninput="renderBooks()">
+        <select id="book-filter" onchange="renderBooks()" style="width:170px">
+          <option value="">All Status</option>
+          <option value="Available">Available</option>
+          <option value="Issued">Issued</option>
+        </select>
+        <select id="book-cat-filter" onchange="renderBooks()" style="width:170px">
+          <option value="">All Categories</option>
+          <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+          <option>Chemistry</option><option>Literature</option><option>History</option>
+          <option>Engineering</option><option>Economics</option><option>Other</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Book ID</th><th>Name</th><th>Author</th><th>Category</th><th>Shelf</th><th>Copies</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="book-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STUDENTS TAB ===== -->
+  <div class="section" id="tab-students">
+    <div class="section-title">Register New Student</div>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Student ID *</label><input id="st-id" placeholder="e.g. STU2024001"></div>
+        <div><label>Full Name *</label><input id="st-name" placeholder="e.g. Ravi Sharma"></div>
+        <div><label>Class / Course *</label><input id="st-class" placeholder="e.g. BCA 3rd Year"></div>
+        <div><label>Department</label>
+          <select id="st-dept">
+            <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+            <option>Commerce</option><option>Arts</option><option>Engineering</option><option>Other</option>
+          </select>
+        </div>
+        <div><label>Contact Number</label><input id="st-phone" placeholder="e.g. 9876543210"></div>
+        <div><label>Email</label><input id="st-email" placeholder="e.g. ravi@college.edu"></div>
+        <div><label>Father's Name</label><input id="st-father" placeholder="e.g. Suresh Sharma"></div>
+        <div><label>Address</label><input id="st-address" placeholder="e.g. 12, Gandhi Nagar, Jaipur"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn-outline" onclick="clearStudentForm()">Clear</button>
+        <button class="btn btn-primary" onclick="addStudent()">+ Register Student</button>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:1.5rem">Student Directory</div>
+    <div class="card">
+      <div class="search-row">
+        <input id="stu-search" placeholder="Search by name, ID, class, department..." oninput="renderStudents()">
+        <select id="stu-dept-filter" onchange="renderStudents()" style="width:200px">
+          <option value="">All Departments</option>
+          <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+          <option>Commerce</option><option>Arts</option><option>Engineering</option><option>Other</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Department</th><th>Contact</th><th>Books Issued</th><th>Actions</th></tr></thead>
+          <tbody id="student-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ISSUE / RETURN TAB ===== -->
+  <div class="section" id="tab-issue">
+    <div class="issue-grid">
+      <div>
+        <div class="section-title">&#128196; Issue Book to Student</div>
+        <div class="card">
+          <div style="margin-bottom:12px"><label>Select Student *</label>
+            <select id="iss-student"><option value="">-- Select Student --</option></select>
+          </div>
+          <div style="margin-bottom:12px"><label>Select Book *</label>
+            <select id="iss-book"><option value="">-- Select Available Book --</option></select>
+          </div>
+          <div style="margin-bottom:12px"><label>Issue Date</label>
+            <input type="date" id="iss-date">
+          </div>
+          <div style="margin-bottom:16px"><label>Due Date (Return By)</label>
+            <input type="date" id="iss-due">
+          </div>
+          <div style="margin-bottom:12px;font-size:12px;color:#888;background:#f8f9fc;padding:10px;border-radius:8px">
+            &#9432; Maximum 3 books per student &nbsp;|&nbsp; Fine: &#8377;2 per day after due date
+          </div>
+          <button class="btn btn-primary" onclick="issueBook()" style="width:100%;padding:11px">Issue Book</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">&#8626; Return Book</div>
+        <div class="card">
+          <div style="margin-bottom:12px"><label>Select Student *</label>
+            <select id="ret-student" onchange="loadReturnBooks()"><option value="">-- Select Student --</option></select>
+          </div>
+          <div style="margin-bottom:12px"><label>Select Book to Return *</label>
+            <select id="ret-book"><option value="">-- Select Book --</option></select>
+          </div>
+          <div style="margin-bottom:12px"><label>Return Date</label>
+            <input type="date" id="ret-date">
+          </div>
+          <div id="fine-display" style="margin-bottom:14px;display:none">
+            <label>Fine Amount</label>
+            <div class="fine-box" id="fine-amt">&#8377;0</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn-outline" onclick="calcFine()">Calculate Fine</button>
+            <button class="btn btn-primary" onclick="returnBook()" style="background:#0F6E56">Return Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RECORDS TAB ===== -->
+  <div class="section" id="tab-records">
+    <div class="section-title">All Issue / Return Records</div>
+    <div class="card">
+      <div class="search-row">
+        <input id="rec-search" placeholder="Search by student name, ID, book..." oninput="renderRecords()">
+        <select id="rec-filter" onchange="renderRecords()" style="width:180px">
+          <option value="">All Records</option>
+          <option value="Issued">Currently Issued</option>
+          <option value="Returned">Returned</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Record ID</th><th>Student</th><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Fine (&#8377;)</th><th>Status</th></tr></thead>
+          <tbody id="records-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Data Storage ───────────────────────────────────────────────
+let books    = JSON.parse(localStorage.getItem('lms-books')    || '[]');
+let students = JSON.parse(localStorage.getItem('lms-students') || '[]');
+let records  = JSON.parse(localStorage.getItem('lms-records')  || '[]');
+
+const save = () => {
+  localStorage.setItem('lms-books',    JSON.stringify(books));
+  localStorage.setItem('lms-students', JSON.stringify(students));
+  localStorage.setItem('lms-records',  JSON.stringify(records));
+};
+
+// ─── Utilities ──────────────────────────────────────────────────
+const toast = (msg, err) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? '#A32D2D' : '#0F6E56';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+};
+
+const today   = () => new Date().toISOString().split('T')[0];
+const addDays = (d, n) => { const dt = new Date(d); dt.setDate(dt.getDate() + n); return dt.toISOString().split('T')[0]; };
+
+document.getElementById('dateDisplay').textContent =
+  new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+document.getElementById('iss-date').value = today();
+document.getElementById('iss-due').value  = addDays(today(), 14);
+document.getElementById('ret-date').value = today();
+
+// ─── Tab Switching ───────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'issue')   populateDropdowns();
+  if (name === 'records') renderRecords();
+}
+
+// ─── Stats ───────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('s-total').textContent    = books.length;
+  document.getElementById('s-avail').textContent    = books.filter(b => b.available > 0).length;
+  document.getElementById('s-issued').textContent   = records.filter(r => r.status === 'Issued').length;
+  document.getElementById('s-students').textContent = students.length;
+}
+
+// ─── BOOKS ───────────────────────────────────────────────────────
+function addBook() {
+  const id     = document.getElementById('bk-id').value.trim();
+  const name   = document.getElementById('bk-name').value.trim();
+  const author = document.getElementById('bk-author').value.trim();
+  const cat    = document.getElementById('bk-cat').value;
+  const shelf  = document.getElementById('bk-shelf').value.trim();
+  const copies = parseInt(document.getElementById('bk-copies').value) || 1;
+  const desc   = document.getElementById('bk-desc').value.trim();
+  const pub    = document.getElementById('bk-pub').value.trim();
+  const year   = document.getElementById('bk-year').value.trim();
+
+  if (!id || !name || !author || !shelf) { toast('Please fill all required fields (*).',true); return; }
+  if (books.find(b => b.id === id))      { toast('Book ID already exists!',true); return; }
+
+  books.push({ id, name, author, category:cat, shelf, copies, available:copies, desc, publisher:pub, year, addedOn:today() });
+  save(); renderBooks(); updateStats();
+  clearBookForm();
+  toast('Book "' + name + '" added successfully!');
+}
+
+function clearBookForm() {
+  ['bk-id','bk-name','bk-author','bk-shelf','bk-desc','bk-pub','bk-year'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('bk-copies').value = 1;
+}
+
+function renderBooks() {
+  const q   = document.getElementById('book-search').value.toLowerCase();
+  const sf  = document.getElementById('book-filter').value;
+  const cf  = document.getElementById('book-cat-filter').value;
+  const tbody = document.getElementById('book-table');
+
+  let filtered = books.filter(b => {
+    const match  = b.id.toLowerCase().includes(q) || b.name.toLowerCase().includes(q) ||
+                   b.author.toLowerCase().includes(q) || b.shelf.toLowerCase().includes(q);
+    const status = b.available > 0 ? 'Available' : 'Issued';
+    return match && (sf === '' || status === sf) && (cf === '' || b.category === cf);
+  });
+
+  if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">No books found.</td></tr>'; return; }
+
+  tbody.innerHTML = filtered.map(b => {
+    const status = b.available > 0 ? 'Available' : 'Issued';
+    const badge  = status === 'Available' ? 'badge-available' : 'badge-issued';
+    return `<tr>
+      <td><code>${b.id}</code></td>
+      <td>
+        <strong>${b.name}</strong>
+        ${b.desc ? `<br><span style="font-size:11px;color:#888">${b.desc}</span>` : ''}
+        ${b.publisher ? `<br><span style="font-size:11px;color:#aaa">${b.publisher}${b.year ? ', '+b.year : ''}</span>` : ''}
+      </td>
+      <td>${b.author}</td>
+      <td><span style="font-size:12px">${b.category}</span></td>
+      <td><strong style="color:#185FA5">${b.shelf}</strong></td>
+      <td style="text-align:center">${b.available} / ${b.copies}</td>
+      <td><span class="badge ${badge}">${status}</span></td>
+      <td>
+        <div class="row-actions">
+          <button class="btn btn-danger" onclick="deleteBook('${b.id}')">Remove</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteBook(id) {
+  if (!confirm('Are you sure you want to remove this book?')) return;
+  books = books.filter(b => b.id !== id);
+  save(); renderBooks(); updateStats();
+  toast('Book removed.');
+}
+
+// ─── STUDENTS ────────────────────────────────────────────────────
+function addStudent() {
+  const id      = document.getElementById('st-id').value.trim();
+  const name    = document.getElementById('st-name').value.trim();
+  const cls     = document.getElementById('st-class').value.trim();
+  const dept    = document.getElementById('st-dept').value;
+  const phone   = document.getElementById('st-phone').value.trim();
+  const email   = document.getElementById('st-email').value.trim();
+  const father  = document.getElementById('st-father').value.trim();
+  const address = document.getElementById('st-address').value.trim();
+
+  if (!id || !name || !cls)              { toast('Please fill required fields (*).', true); return; }
+  if (students.find(s => s.id === id))   { toast('Student ID already exists!', true); return; }
+
+  students.push({ id, name, class:cls, department:dept, phone, email, father, address, joinedOn:today() });
+  save(); renderStudents(); updateStats();
+  clearStudentForm();
+  toast('Student "' + name + '" registered!');
+}
+
+function clearStudentForm() {
+  ['st-id','st-name','st-class','st-phone','st-email','st-father','st-address'].forEach(f => document.getElementById(f).value = '');
+}
+
+function renderStudents() {
+  const q   = document.getElementById('stu-search').value.toLowerCase();
+  const df  = document.getElementById('stu-dept-filter').value;
+  const tbody = document.getElementById('student-table');
+
+  let filtered = students.filter(s => {
+    const match = s.id.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) ||
+                  s.class.toLowerCase().includes(q) || s.department.toLowerCase().includes(q);
+    return match && (df === '' || s.department === df);
+  });
+
+  if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">No students found.</td></tr>'; return; }
+
+  tbody.innerHTML = filtered.map(s => {
+    const issued = records.filter(r => r.studentId === s.id && r.status === 'Issued').length;
+    return `<tr>
+      <td><code>${s.id}</code></td>
+      <td>
+        <strong>${s.name}</strong>
+        ${s.father ? `<br><span style="font-size:11px;color:#aaa">S/O ${s.father}</span>` : ''}
+      </td>
+      <td>${s.class}</td>
+      <td>${s.department}</td>
+      <td>${s.phone || '—'}<br><span style="font-size:11px;color:#aaa">${s.email || ''}</span></td>
+      <td><span class="badge ${issued > 0 ? 'badge-issued' : 'badge-available'}">${issued} book${issued !== 1 ? 's' : ''}</span></td>
+      <td>
+        <div class="row-actions">
+          <button class="btn btn-danger" onclick="deleteStudent('${s.id}')">Remove</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteStudent(id) {
+  if (!confirm('Remove this student from the system?')) return;
+  students = students.filter(s => s.id !== id);
+  save(); renderStudents(); updateStats();
+  toast('Student removed.');
+}
+
+// ─── ISSUE / RETURN ──────────────────────────────────────────────
+function populateDropdowns() {
+  const ssSel  = document.getElementById('iss-student');
+  const retSel = document.getElementById('ret-student');
+  const bkSel  = document.getElementById('iss-book');
+
+  const stuOpts = '<option value="">-- Select Student --</option>' +
+    students.map(s => `<option value="${s.id}">${s.id} — ${s.name} (${s.class})</option>`).join('');
+  ssSel.innerHTML  = stuOpts;
+  retSel.innerHTML = stuOpts;
+
+  bkSel.innerHTML = '<option value="">-- Select Available Book --</option>' +
+    books.filter(b => b.available > 0)
+         .map(b => `<option value="${b.id}">${b.id} — ${b.name} | Shelf: ${b.shelf}</option>`)
+         .join('');
+}
+
+function issueBook() {
+  const sid   = document.getElementById('iss-student').value;
+  const bid   = document.getElementById('iss-book').value;
+  const idate = document.getElementById('iss-date').value;
+  const ddate = document.getElementById('iss-due').value;
+
+  if (!sid || !bid)   { toast('Please select both student and book.', true); return; }
+  if (!idate || !ddate) { toast('Please set issue and due dates.', true); return; }
+
+  const alreadyHas = records.find(r => r.studentId === sid && r.bookId === bid && r.status === 'Issued');
+  if (alreadyHas)   { toast('This book is already issued to this student!', true); return; }
+
+  const totalIssued = records.filter(r => r.studentId === sid && r.status === 'Issued').length;
+  if (totalIssued >= 3) { toast('Student already has 3 books issued (maximum limit reached).', true); return; }
+
+  const bk  = books.find(b => b.id === bid);
+  const stu = students.find(s => s.id === sid);
+  bk.available--;
+
+  const recId = 'REC' + Date.now();
+  records.push({
+    id: recId, studentId: sid, studentName: stu.name,
+    bookId: bid, bookName: bk.name,
+    issueDate: idate, dueDate: ddate,
+    returnDate: null, fine: 0, status: 'Issued'
+  });
+
+  save(); updateStats(); populateDropdowns();
+  toast('Book "' + bk.name + '" issued to ' + stu.name + '!');
+}
+
+function loadReturnBooks() {
+  const sid = document.getElementById('ret-student').value;
+  const sel = document.getElementById('ret-book');
+  const issuedToStu = records.filter(r => r.studentId === sid && r.status === 'Issued');
+  sel.innerHTML = '<option value="">-- Select Book to Return --</option>' +
+    issuedToStu.map(r => `<option value="${r.id}">${r.bookId} — ${r.bookName} (Due: ${r.dueDate})</option>`).join('');
+  document.getElementById('fine-display').style.display = 'none';
+}
+
+function calcFine() {
+  const recId   = document.getElementById('ret-book').value;
+  const retDate = document.getElementById('ret-date').value;
+  if (!recId || !retDate) { toast('Select a book and return date first.', true); return; }
+  const rec  = records.find(r => r.id === recId);
+  const due  = new Date(rec.dueDate);
+  const ret  = new Date(retDate);
+  const fine = ret > due ? Math.round((ret - due) / (1000*60*60*24)) * 2 : 0;
+  document.getElementById('fine-display').style.display = 'block';
+  document.getElementById('fine-amt').textContent = '₹' + fine + (fine > 0 ? '  (' + Math.round((ret-due)/(1000*60*60*24)) + ' days × ₹2/day)' : '  — No fine');
+}
+
+function returnBook() {
+  const recId   = document.getElementById('ret-book').value;
+  const retDate = document.getElementById('ret-date').value;
+  if (!recId || !retDate) { toast('Select a book and return date.', true); return; }
+
+  const rec  = records.find(r => r.id === recId);
+  const due  = new Date(rec.dueDate);
+  const ret  = new Date(retDate);
+  const fine = ret > due ? Math.round((ret - due) / (1000*60*60*24)) * 2 : 0;
+
+  rec.returnDate = retDate;
+  rec.fine       = fine;
+  rec.status     = 'Returned';
+
+  const bk = books.find(b => b.id === rec.bookId);
+  if (bk) bk.available++;
+
+  save(); updateStats(); loadReturnBooks();
+  document.getElementById('fine-display').style.display = 'none';
+  toast(fine > 0 ? 'Book returned. Fine collected: ₹' + fine : 'Book returned successfully!');
+}
+
+// ─── RECORDS ─────────────────────────────────────────────────────
+function renderRecords() {
+  const q  = document.getElementById('rec-search').value.toLowerCase();
+  const f  = document.getElementById('rec-filter').value;
+  const tbody = document.getElementById('records-table');
+
+  let filtered = records.filter(r => {
+    const match = r.studentId.toLowerCase().includes(q) || r.studentName.toLowerCase().includes(q) ||
+                  r.bookId.toLowerCase().includes(q) || r.bookName.toLowerCase().includes(q);
+    const isOverdue = r.status === 'Issued' && new Date(r.dueDate) < new Date();
+    const dispStatus = isOverdue ? 'Overdue' : r.status;
+    const filterMatch = f === '' ||
+      (f === 'Overdue'  && isOverdue) ||
+      (f === 'Issued'   && r.status === 'Issued' && !isOverdue) ||
+      (f === 'Returned' && r.status === 'Returned');
+    return match && filterMatch;
+  });
+
+  if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">No records found.</td></tr>'; return; }
+
+  tbody.innerHTML = filtered.map(r => {
+    const isOverdue  = r.status === 'Issued' && new Date(r.dueDate) < new Date();
+    const dispStatus = isOverdue ? 'Overdue' : r.status;
+    const badge = { 'Returned':'badge-returned', 'Overdue':'badge-overdue', 'Issued':'badge-issued' }[dispStatus];
+    return `<tr>
+      <td><code style="font-size:11px">${r.id}</code></td>
+      <td><strong>${r.studentName}</strong><br><span style="font-size:11px;color:#888">${r.studentId}</span></td>
+      <td><strong>${r.bookName}</strong><br><span style="font-size:11px;color:#888">${r.bookId}</span></td>
+      <td style="font-size:12px">${r.issueDate}</td>
+      <td style="font-size:12px;${isOverdue?'color:#A32D2D;font-weight:600':''}">${r.dueDate}</td>
+      <td style="font-size:12px">${r.returnDate || '—'}</td>
+      <td style="font-size:13px;font-weight:600;color:${r.fine > 0 ? '#A32D2D' : '#888'}">₹${r.fine}</td>
+      <td><span class="badge ${badge}">${dispStatus}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Seed sample data if empty ────────────────────────────────────
+if (!books.length) {
+  books = [
+    {id:'BK001',name:'Introduction to Algorithms',author:'Cormen, Leiserson, Rivest',category:'Computer Science',shelf:'A-01',copies:3,available:3,desc:'CLRS — classic algorithms textbook',publisher:'MIT Press',year:'2009',addedOn:today()},
+    {id:'BK002',name:'Database Management Systems',author:'Ramakrishnan & Gehrke',category:'Computer Science',shelf:'A-02',copies:2,available:2,desc:'SQL and DBMS fundamentals',publisher:'McGraw-Hill',year:'2002',addedOn:today()},
+    {id:'BK003',name:'Higher Engineering Mathematics',author:'H.K. Dass',category:'Mathematics',shelf:'B-05',copies:4,available:4,desc:'Engineering mathematics reference',publisher:'S Chand',year:'2018',addedOn:today()},
+    {id:'BK004',name:'Let Us C',author:'Yashavant Kanetkar',category:'Computer Science',shelf:'A-03',copies:5,available:5,desc:'C programming for beginners',publisher:'BPB Publications',year:'2020',addedOn:today()},
+  ];
+  students = [
+    {id:'STU2024001',name:'Aarav Mehta',class:'BCA 3rd Year',department:'Computer Science',phone:'9876543210',email:'aarav@college.edu',father:'Ramesh Mehta',address:'12, Gandhi Nagar, Jaipur',joinedOn:today()},
+    {id:'STU2024002',name:'Priya Sharma',class:'BSc 2nd Year',department:'Mathematics',phone:'9123456789',email:'priya@college.edu',father:'Vikram Sharma',address:'45, Vaishali Nagar, Jaipur',joinedOn:today()},
+    {id:'STU2024003',name:'Rohan Singh',class:'BTech 1st Year',department:'Engineering',phone:'9988776655',email:'rohan@college.edu',father:'Ajay Singh',address:'7, Civil Lines, Jaipur',joinedOn:today()},
+  ];
+  save();
+}
+
+// ─── Initial Render ───────────────────────────────────────────────
+updateStats();
+renderBooks();
+renderStudents();
+renderRecords();
+</script>
+</body>
+</html>
